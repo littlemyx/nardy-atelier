@@ -1,8 +1,8 @@
 # Nardy Atelier
 
-Long nardy and backgammon for iPhone. No ads, no account, no internet needed.
+Long nardy, backgammon and Turkish tavla for iPhone. No ads, no account, no internet needed.
 
-- [Support / Hilfe](support)
-- [Privacy Policy / Datenschutzerklärung](privacy)
+- [Support / Hilfe / Destek / الدعم](support)
+- [Privacy Policy / Datenschutzerklärung / Gizlilik / الخصوصية](privacy)
 
 Contact: littlemyx@gmail.com
