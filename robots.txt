@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /qr/
+Sitemap: https://nardyatelier.com/sitemap.xml
