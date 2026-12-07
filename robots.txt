@@ -1,3 +1,4 @@
 User-agent: *
 Disallow: /qr/
+Disallow: /app/
 Sitemap: https://nardyatelier.com/sitemap.xml
