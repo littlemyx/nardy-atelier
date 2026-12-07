@@ -189,7 +189,7 @@ a:hover { color: var(--boxwood); }
 }
 
 .store-badge { display: inline-block; border-radius: 10px; }
-.store-badge img { width: 150px; height: 50px; }
+.store-badge img { width: auto; height: 50px; }
 .store-badge--text {
   padding: 0.8rem 1.4rem;
   font-size: var(--step-0);
