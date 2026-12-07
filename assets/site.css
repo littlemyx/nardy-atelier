@@ -119,8 +119,8 @@ a:hover { color: var(--boxwood); }
   width: 0.38em;
   height: 0.38em;
   margin-inline-start: 0.5em;
-  border-inline-end: 1px solid currentColor;
-  border-block-end: 1px solid currentColor;
+  border-right: 1px solid currentColor;  /* physical on purpose: the chevron points down in RTL too */
+  border-bottom: 1px solid currentColor;
   transform: translateY(-0.2em) rotate(45deg);
 }
 .lang-switch summary:hover, .lang-switch[open] summary { color: var(--ivory); }
