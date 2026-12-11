@@ -1,0 +1,413 @@
+/* Nardy Atelier home: a product film you scroll through.
+
+   Each .scene is a tall section with a sticky, one-screen .stage inside. site.js writes the scene's
+   scroll progress to --p (0 when the stage pins, 1 when it lets go); every motion below is a pure
+   function of --p, so scrolling back plays it backwards. A sub-range [a, b] of a scene becomes
+   --t = clamp(0, (p - a) / (b - a), 1), eased with smoothstep. Only transform, opacity and one
+   gradient move, so it stays on the compositor.
+
+   html.motion is set by site.js when the visitor has not asked for reduced motion. Without it
+   (no JS, reduced motion) the scenes are plain sections: the box shows open, the screens and
+   texts all show, and the boards scroll sideways by hand. */
+
+/* ---------- top bar: glass over the film ---------- */
+.home .topbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  max-width: none;
+  min-height: 3.25rem;
+  padding: env(safe-area-inset-top) max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
+  background: rgb(15 10 6 / 0.62);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  backdrop-filter: saturate(160%) blur(18px);
+  border-block-end: 1px solid rgb(226 203 160 / 0.08);
+}
+.home .topbar-mark { padding-block: 0.7rem; font-size: 1.1rem; }
+.topbar-end { display: flex; align-items: center; gap: 0.9rem; }
+.topbar-buy .store-badge img { height: 40px; }
+.topbar-buy .store-badge--text { padding: 0.45rem 0.9rem; font-size: var(--step--1); }
+html.motion .topbar-buy {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-0.4rem);
+  transition: opacity 0.45s ease, transform 0.45s ease, visibility 0s linear 0.45s;
+}
+html.motion.past-hero .topbar-buy {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.45s ease, transform 0.45s ease, visibility 0s;
+}
+
+/* ---------- shared type ---------- */
+.home main { overflow-x: clip; }
+.home h2 { font-size: clamp(2.1rem, 1.1rem + 4.2vw, 4.4rem); line-height: 1.04; letter-spacing: -0.02em; }
+.pearl {
+  background: linear-gradient(100deg, #f6f0e4 0%, #dbe8e5 22%, #f1dfe6 44%, #e9ecd6 62%, #f4e6cf 80%, #d6ad62 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+@media (forced-colors: active) { .pearl { background: none; color: CanvasText; } }
+
+.scene { position: relative; }
+.stage {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: calc(3.25rem + env(safe-area-inset-top) + 1.5rem) var(--gutter) 3rem;
+}
+html.motion .scene > .stage {
+  position: sticky;
+  inset-block-start: 0;
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* smoothstep of a sub-range [--a, --b] of the scene, for any element that sets --a and --b */
+html.motion .scene * {
+  --t: clamp(0, (var(--p) - var(--a)) / (var(--b) - var(--a)), 1);
+  --e: calc(var(--t) * var(--t) * (3 - 2 * var(--t)));
+}
+
+/* ---------- 1. hero: the mother-of-pearl box opens ---------- */
+.hero { --p: 1; }
+html.motion .hero { height: 330svh; }
+.hero .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 2rem; align-items: start; }
+html.motion .hero .stage { grid-template-rows: 1fr; place-items: center; }
+
+.hero-text {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: clamp(0.6rem, 1.6svh, 1rem);
+  max-width: 50rem;
+  margin-inline: auto;
+}
+.eyebrow { font-family: var(--mark); color: var(--brass); font-size: var(--step-1); letter-spacing: 0.01em; }
+.hero h1 { font-size: clamp(2.1rem, min(0.9rem + 5.6vw, 7.6svh), 5.4rem); line-height: 1.02; letter-spacing: -0.025em; max-width: 15em; }
+.lede { font-size: clamp(1.1rem, 0.95rem + 0.6vw, 1.45rem); line-height: 1.4; color: var(--ivory-dim); max-width: 30em; }
+.hero .store-badge { margin-block-start: 0.4rem; }
+.hero-note { font-size: var(--step--1); color: var(--ivory-dim); }
+
+html.motion .hero-text {
+  grid-area: 1 / 1;
+  align-self: start;
+  margin-block-start: clamp(0.5rem, 4svh, 3rem);
+  z-index: 2;
+  --a: 0; --b: 0.16;
+  opacity: calc(1 - var(--e));
+  transform: translateY(calc(var(--e) * -9svh)) scale(calc(1 - var(--e) * 0.06));
+}
+
+/* The box: the board image in two halves. The right half lies still; the left half is the lid,
+   hinged at the middle, with the cover on its outside and the board's left half on its inside.
+   Closed, it lies folded over the right half; it turns over 180° to open. */
+.box {
+  --W: min(88vw, 82svh * 1.4215);
+  width: var(--W);
+  aspect-ratio: 2853 / 2007;
+  perspective: 2600px;
+  /* centred even when wider than the screen (a tall phone, before the board turns) */
+  margin-inline: calc((100% - var(--W)) / 2);
+}
+.box-tilt { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.box-half, .lid-face { position: absolute; overflow: hidden; }
+.box-half { inset: 0 0 0 50%; border-radius: 0 10px 10px 0; box-shadow: 0 2.4rem 4rem -1.4rem rgb(0 0 0 / 0.8); }
+.box-half picture, .lid-back picture { position: absolute; inset-block: 0; width: 200%; max-width: none; }
+.box-half picture { inset-inline-start: -100%; }
+.lid-back picture { inset-inline-start: 0; }
+.box-half img, .lid-face img { width: 100%; height: 100%; object-fit: cover; max-width: none; }
+.box-half::after {          /* the lid's shadow on the board while it is lifted */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.25));
+  opacity: calc((1 - var(--lid, 1)) * 0.9);
+  pointer-events: none;
+}
+.box-lid {
+  position: absolute;
+  inset: 0 0 0 50%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--lid, 1) * -180deg));
+}
+.lid-face {
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.lid-front { border-radius: 0 10px 10px 0; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5); }
+.lid-back { transform: rotateY(180deg); border-radius: 10px 0 0 10px; box-shadow: 0 2.4rem 4rem -1.4rem rgb(0 0 0 / 0.8); }
+.lid-front::after {          /* light sliding over the lacquer as it turns */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 248 230 / 0.22) 48%, transparent 62%);
+  transform: translateX(calc((var(--lid, 1) * 2 - 0.6) * 60%));
+  pointer-events: none;
+}
+
+html.motion .box {
+  grid-area: 1 / 1;
+  --lid-a: 0.2; --lid-b: 0.66;
+  --tl: clamp(0, (var(--p) - var(--lid-a)) / (var(--lid-b) - var(--lid-a)), 1);
+  --lid: calc(var(--tl) * var(--tl) * (3 - 2 * var(--tl)));
+  --a: 0.02; --b: 0.32;
+  --rise: var(--e);
+  /* closed: lid centred, small, tilted towards the viewer and, by --y0 (site.js measures it), just below
+     the hero text; open: board centred and flat */
+  transform:
+    translateY(calc((1 - var(--rise)) * var(--y0, 40svh)))
+    rotate(calc(var(--lid) * var(--turn, 0deg)))
+    scale(calc(var(--s0, 0.5) + (var(--s1, 1) - var(--s0, 0.5)) * (var(--rise) * 0.35 + var(--lid) * 0.65)))
+    translateX(calc((1 - var(--lid)) * -25%));
+}
+html.motion .box-tilt {
+  transform: rotateX(calc((1 - var(--rise)) * 26deg));
+}
+@media (orientation: portrait) {
+  /* on a tall screen the open board turns a quarter to fill it */
+  html.motion .box { --W: min(76svh, 90vw * 1.4215); --turn: -90deg; --s0: 0.8; --y0: 34svh; }
+}
+
+.cue {
+  display: none;
+}
+html.motion .cue {
+  display: block;
+  position: absolute;
+  inset-block-end: max(1.4rem, env(safe-area-inset-bottom));
+  inset-inline-start: 50%;
+  width: 1px;
+  height: 3rem;
+  background: linear-gradient(var(--brass), transparent);
+  opacity: calc(0.7 - var(--p) * 6);
+  animation: cue 2.4s ease-in-out infinite;
+}
+@keyframes cue {
+  0%, 100% { transform: translateY(-0.6rem) scaleY(0.6); transform-origin: top; }
+  50% { transform: translateY(0) scaleY(1); }
+}
+
+/* ---------- 2. statement: the words light up as you read ---------- */
+html.motion .statement { height: 240svh; }
+.statement .stage { align-content: center; gap: clamp(1.5rem, 4svh, 3rem); max-width: 64rem; margin-inline: auto; }
+.statement h2 { text-align: center; }
+.words {
+  font-size: clamp(1.7rem, 0.9rem + 3vw, 3.4rem);
+  line-height: 1.18;
+  letter-spacing: -0.012em;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ivory);
+}
+html.motion .statement h2 {
+  --a: 0; --b: 0.2;
+  opacity: calc(0.25 + var(--e) * 0.75);
+  transform: translateY(calc((1 - var(--e)) * 4svh));
+}
+html.motion .words .w {
+  /* word i of n lights between p = 0.12 + 0.68·i/n and that + 0.68/n·3 */
+  --start: calc(0.12 + 0.68 * var(--i) / var(--n));
+  --lit: clamp(0, (var(--p) - var(--start)) / (2.2 * 0.68 / var(--n)), 1);
+  opacity: calc(0.16 + var(--lit) * 0.84);
+}
+
+/* ---------- 3. dice: a spotlight on the throw widens to the whole board ---------- */
+.dice { --p: 1; }
+html.motion .dice { height: 260svh; }
+.dice .stage { grid-template-rows: auto auto; align-content: center; gap: clamp(1.2rem, 3svh, 2.4rem); }
+.dice-text { text-align: center; display: grid; gap: 0.8rem; max-width: 40rem; margin-inline: auto; }
+.dice-text p { font-size: clamp(1.1rem, 0.95rem + 0.6vw, 1.45rem); line-height: 1.4; color: var(--ivory-dim); }
+.game-frame {
+  position: relative;
+  width: min(92vw, (100svh - 23rem) * 1.406, 64rem);
+  margin-inline: auto;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2.4rem 5rem -1.6rem rgb(0 0 0 / 0.85);
+  isolation: isolate;
+}
+.game-frame img { width: 100%; }
+.spot {
+  position: absolute;
+  inset: -1px;
+  --r: calc(10% + var(--e, 1) * 140%);
+  background: radial-gradient(circle at 24% 65%, transparent calc(var(--r) * 0.55), rgb(22 15 10 / 0.94) var(--r));
+  pointer-events: none;
+}
+html.motion .game-frame {
+  --a: 0.12; --b: 0.72;
+  transform: scale(calc(1.08 - var(--e) * 0.08));
+  transform-origin: 24% 65%;
+}
+html.motion .game-frame .spot { --a: 0.12; --b: 0.72; }
+html.motion .dice-text {
+  --a: 0; --b: 0.16;
+  opacity: calc(0.2 + var(--e) * 0.8);
+  transform: translateY(calc((1 - var(--e)) * 3svh));
+}
+
+/* ---------- features: three cards ---------- */
+.features { padding: clamp(3rem, 8vw, 6rem) var(--gutter) clamp(5rem, 12vw, 9rem); }
+.cards {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 72rem;
+  display: grid;
+  gap: 1rem;
+}
+.card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+  padding: clamp(1.6rem, 3vw, 2.6rem);
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(214 173 98 / 0.12), transparent 60%),
+    linear-gradient(180deg, #1e1510, #130d09);
+  box-shadow: inset 0 0 0 1px rgb(226 203 160 / 0.1), 0 1.6rem 3rem -2rem rgb(0 0 0 / 0.9);
+}
+.card h3 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); line-height: 1.12; letter-spacing: -0.01em; }
+.card p { color: var(--ivory-dim); }
+@media (min-width: 52em) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; } }
+
+/* elements that rise in once, when they come into view */
+html.motion .rv {
+  opacity: 0;
+  transform: translateY(2.2rem);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--d, 0) * 90ms);
+}
+html.motion .rv.in { opacity: 1; transform: none; }
+
+/* ---------- 4. Duo: the outer screen opens into the inner one ---------- */
+.duo { --p: 0; background: var(--ebony-deep); }
+html.motion .duo { height: 280svh; }
+.duo .stage { align-content: center; gap: clamp(1.5rem, 4svh, 3rem); grid-template-columns: minmax(0, 1fr); }
+.duo-text { display: grid; gap: 1.2rem; text-align: center; max-width: 40rem; margin-inline: auto; }
+.steps { display: grid; gap: 1rem; }
+.step { color: var(--ivory-dim); font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem); line-height: 1.45; }
+html.motion .steps { grid-template-areas: "s"; }
+html.motion .step { grid-area: s; }
+html.motion .step-1 { --a: 0.36; --b: 0.5; opacity: calc(1 - var(--e)); transform: translateY(calc(var(--e) * -1rem)); }
+html.motion .step-2 { --a: 0.5; --b: 0.64; opacity: var(--e); transform: translateY(calc((1 - var(--e)) * 1rem)); }
+
+.device {
+  position: relative;
+  display: grid;
+  width: min(86vw, (100svh - 20rem) * 1.43, 52rem);
+  margin-inline: auto;
+  padding: clamp(6px, 1.1vw, 12px);
+  border-radius: clamp(22px, 3.4vw, 40px);
+  background: linear-gradient(145deg, #2a2420, #0b0907 55%, #1c1815);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 3rem 6rem -2rem rgb(0 0 0 / 0.9);
+}
+.screen { grid-area: 1 / 1; border-radius: clamp(16px, 2.6vw, 30px); overflow: hidden; background: #000; }
+.screen img { width: 100%; height: 100%; object-fit: cover; }
+.screen-inner { display: none; }
+.hinge {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  width: 2px;
+  margin-inline-start: -1px;
+  background: linear-gradient(transparent, rgb(255 244 220 / 0.55) 30%, rgb(255 244 220 / 0.55) 70%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+html.motion .screen-inner { display: block; }
+html.motion .device {
+  --a: 0.3; --b: 0.7;
+  transform: perspective(1800px) rotateX(calc((1 - var(--e)) * 14deg)) scale(calc(0.7 + var(--e) * 0.3));
+}
+html.motion .screen-outer { --a: 0.38; --b: 0.6; opacity: calc(1 - var(--e)); }
+html.motion .screen-inner {
+  --a: 0.4; --b: 0.62;
+  opacity: var(--e);
+  clip-path: inset(0 calc((1 - var(--e)) * 50%) round clamp(16px, 2.6vw, 30px));
+}
+html.motion .hinge {
+  --a: 0.4; --b: 0.7;
+  opacity: calc(var(--t) * (1 - var(--t)) * 3.2);
+}
+@media (min-width: 60em) {
+  .duo .stage { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); max-width: 80rem; margin-inline: auto; column-gap: 4vw; }
+  .duo-text { text-align: start; margin-inline: 0; }
+  .device { width: min(100%, (100svh - 10rem) * 1.43); }
+}
+
+/* ---------- 5. boards: nine boards pass by ---------- */
+.boards { --p: 0; }
+.boards .stage { grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: stretch; gap: clamp(1.6rem, 4svh, 3rem); padding-inline: 0; }
+.boards-head { display: grid; gap: 1rem; text-align: center; max-width: 44rem; margin-inline: auto; padding-inline: var(--gutter); }
+.boards-head p { color: var(--ivory-dim); }
+.skins {
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem var(--gutter) 1.2rem;
+  display: flex;
+  gap: clamp(1rem, 2.4vw, 2rem);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+.skins::-webkit-scrollbar { display: none; }
+.skins li { flex: 0 0 min(78vw, 36rem, (100svh - 19rem) * 1.527); scroll-snap-align: start; }
+.skins figure { margin: 0; display: grid; gap: 0.9rem; }
+.skins img { width: 100%; border-radius: 10px; aspect-ratio: 916 / 600; box-shadow: 0 1.6rem 3rem -1.4rem rgb(0 0 0 / 0.85); }
+.skins figcaption { display: grid; gap: 0.15rem; padding-inline: 0.15rem; }
+.skin-name { font-size: var(--step-1); }
+.tag { font-size: var(--step--1); color: var(--brass); letter-spacing: 0.02em; }
+.tag--free { color: var(--boxwood); }
+html.motion .boards[data-hscroll-ready] .skins {
+  overflow: visible;
+  scroll-snap-type: none;
+  padding-inline-end: var(--gutter);
+  transform: translateX(calc(var(--p) * var(--dx, 0) * var(--flow, -1) * 1px));
+  will-change: transform;
+}
+[dir="rtl"] .boards { --flow: 1; }
+
+/* ---------- 6. languages ---------- */
+.langs { text-align: center; display: grid; gap: 1rem; padding: clamp(5rem, 12vw, 9rem) var(--gutter); }
+.langs > p { color: var(--ivory-dim); }
+.endonyms {
+  list-style: none;
+  margin: 1.6rem auto 0;
+  padding: 0;
+  max-width: 60rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.6rem;
+  font-size: clamp(1.35rem, 1rem + 1.8vw, 2.4rem);
+  line-height: 1.3;
+}
+.endonyms a { color: inherit; text-decoration: none; }
+.endonyms a:hover { color: var(--brass); }
+.endonyms li:nth-child(3n + 2) { color: var(--boxwood); }
+.endonyms li:nth-child(3n) { color: var(--ivory-dim); }
+
+/* ---------- 7. call to action ---------- */
+.cta {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 1.1rem;
+  padding: clamp(5rem, 12vw, 10rem) var(--gutter) clamp(6rem, 14vw, 11rem);
+  background: radial-gradient(60% 55% at 50% 38%, rgb(214 173 98 / 0.14), transparent 70%);
+}
+.cta-icon { width: 112px; height: 112px; border-radius: 25px; box-shadow: 0 1.6rem 3rem -1rem rgb(0 0 0 / 0.85), 0 0 0 1px rgb(226 203 160 / 0.12); margin-block-end: 0.6rem; }
+.cta p { color: var(--ivory-dim); font-size: var(--step-1); }
+.cta .store-badge { margin-block-start: 0.6rem; }
