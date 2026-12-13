@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-lang]");if(a)try{localStorage.setItem("lang",a.getAttribute("data-lang"))}catch(_){}});(function(){try{var M={"ru":"../ru/privacy/","de":"../de/privacy/","fr":"../fr/privacy/","es":"../es/privacy/","it":"../it/privacy/","pt":"../pt/privacy/","pl":"../pl/privacy/","nl":"../nl/privacy/","tr":"../tr/privacy/","ar":"../ar/privacy/","hy":"../hy/privacy/"},p=localStorage.getItem("lang"),h=location.hash.slice(1);if(M[h])p=h;else if(!p){var n=navigator.languages||[navigator.language||""];for(var i=0;i<n.length&&!p;i++){var c=(n[i]||"").toLowerCase().split("-")[0];if(M[c]||c==="en")p=c}}if(p&&M[p])location.replace(M[p])}catch(_){}})();</script>
+<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-lang]");if(a)try{localStorage.setItem("lang",a.getAttribute("data-lang"))}catch(_){}});(function(){try{var M={"ru":"../ru/privacy/","de":"../de/privacy/","fr":"../fr/privacy/","es":"../es/privacy/","it":"../it/privacy/","pt":"../pt/privacy/","pl":"../pl/privacy/","nl":"../nl/privacy/","tr":"../tr/privacy/","ar":"../ar/privacy/","hy":"../hy/privacy/"},p=localStorage.getItem("lang"),h=location.hash.slice(1);if(M[h])p=h;else if(!p){var n=navigator.languages||[navigator.language||""];for(var i=0;i<n.length&&!p;i++){var c=(n[i]||"").toLowerCase().split("-")[0];if(M[c]||c==="en")p=c}}if(p&&M[p])location.replace(M[p]+location.search)}catch(_){}})();</script>
 <title>Privacy Policy | Nardy Atelier</title>
 <meta name="description" content="Nardy Atelier collects no personal data: the app has no analytics, no ads, no tracking, no accounts and no network connections.">
 <meta name="apple-itunes-app" content="app-id=6832270336">
@@ -27,6 +27,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/consent.js" defer data-privacy="../privacy/" data-i18n="{&quot;consentText&quot;:&quot;With your consent we count visits using HeyCatch analytics, which keeps an identifier on your device and sees your IP address.&quot;,&quot;consentAccept&quot;:&quot;Accept&quot;,&quot;consentDecline&quot;:&quot;Decline&quot;,&quot;consentLabel&quot;:&quot;Analytics consent&quot;,&quot;privacy&quot;:&quot;Privacy policy&quot;}"></script>
 </head>
 <body class="doc">
 <a class="skip" href="#main">Skip to content</a>
@@ -50,24 +51,29 @@
   <a href="../hy/privacy/" hreflang="hy" lang="hy" data-lang="hy">Հայերեն</a>
 </nav>
 <section id="en" lang="en" class="doc-section">
-  <p class="doc-meta"><strong>Effective date:</strong> 2026-11-05<br><strong>Publisher:</strong> Andrei Mukhin<br><strong>Contact:</strong> <a href="mailto:littlemyx@gmail.com">littlemyx@gmail.com</a></p>
+  <p class="doc-meta"><strong>Effective date:</strong> 2026-12-13<br><strong>Publisher:</strong> Andrei Mukhin<br><strong>Contact:</strong> <a href="mailto:littlemyx@gmail.com">littlemyx@gmail.com</a></p>
   <h3>Summary</h3>
-  <p>Nardy Atelier does not collect, store on our servers, or share any personal data. It has no analytics, no advertising, no tracking, no user accounts and makes no network connections.</p>
+  <p>Nardy Atelier has no advertising, no tracking across apps and no user accounts, and we do not sell or share personal data. The app collects nothing about you unless you agree to optional usage statistics. Apart from Apple’s own services (App Store purchases and Game Center online play), its only network use is those optional statistics. On this website, analytics run only if you accept them in the banner.</p>
   <h3>What stays on your device</h3>
   <p>Your settings (language, selected board and dice, difficulty level) and the state of your current game are stored only on your iPhone, using the standard storage provided by iOS. We cannot see this data, and it is never sent anywhere. Deleting the app deletes it.</p>
   <h3>What we do not collect</h3>
   <ul>
-    <li>No name, e-mail address, location, contacts, photos or device identifiers.</li>
-    <li>No usage statistics, crash reports or analytics of any kind.</li>
-    <li>No advertising identifiers and no third-party advertising or tracking software.</li>
-    <li>No account or sign-in is needed. The game works without an internet connection.</li>
+    <li>No name, e-mail address, location, contacts or photos.</li>
+    <li>No usage statistics or analytics unless you agree to them (see “Optional usage statistics in the app” and “This website” below), and no crash reports.</li>
+    <li>No advertising identifier (IDFA), no tracking across apps and websites, and no third-party advertising software.</li>
+    <li>No account or sign-in is needed. The game works without an internet connection; only online play needs one.</li>
   </ul>
   <h3>Purchases</h3>
   <p>The optional in-app purchase “Skin Collection” is processed entirely by Apple through the App Store. We receive no payment data, name or e-mail address. How Apple handles your data is described in Apple’s privacy policy: <a href="https://www.apple.com/legal/privacy/" rel="noopener">https://www.apple.com/legal/privacy/</a></p>
+  <h3>Optional usage statistics in the app</h3>
+  <p>The app can send usage statistics, but only if you agree: it asks once, after your first finished game, and you can switch it on or off at any time in Settings. It is off by default, and until you agree the statistics software is not even started. If you agree, the app sends: app opens, screens viewed, games started and finished (the kind of game, the opponent type and the result), purchase of the Skin Collection, device model, iOS version, app language, a random identifier created when the app is installed, and your IP address (which the service uses for the approximate country). We use no advertising identifier (IDFA), do not track you across other apps or websites, and there is no account to link the data to. The statistics are processed for us by HeyCatch, Inc. (USA) through the PostHog software library, on servers mainly in the USA; the transfer is covered by the EU Standard Contractual Clauses. If you switch the statistics off, the app stops sending and discards the identifier. HeyCatch’s privacy policy: <a href="https://heycatch.ai/privacy" rel="noopener">https://heycatch.ai/privacy</a></p>
+  <h3>Online play</h3>
+  <p>Online games are played through Apple’s Game Center. Apple handles your Game Center account and the match data under Apple’s privacy policy; we receive none of it.</p>
   <h3>Children</h3>
-  <p>The app contains no ads, no social features and no data collection, so it can be used by children without any data being gathered.</p>
+  <p>The app contains no ads and no social features of our own, and its usage statistics are off unless a player agrees, so it can be used by children without any data being gathered by us.</p>
   <h3>This website</h3>
-  <p>This website sets no cookies and loads no scripts or fonts from other servers. To know whether people find the site, it counts page views and taps on the App Store button on our own counter (go.nardyatelier.com, run on Cloudflare). For each one it keeps only the date, the page, the country and the name of the site you came from. It does not store IP addresses, device details or anything else that could identify you.</p>
+  <p>The website sets no cookies and loads nothing from other servers until you choose. A banner at the bottom of each page asks whether you accept analytics. If you decline, nothing is loaded from third parties. If you accept, the page loads the analytics script of HeyCatch, Inc. (USA), our processor, which records page views, clicks, the referring site and campaign tags (UTM), and stores a browser identifier on your device (up to 365 days). HeyCatch also receives your IP address and derives an approximate location from it. The data is stored mainly in the USA; the transfer is covered by the EU Standard Contractual Clauses. Your choice is remembered on your device (in the browser’s local storage under “analytics-consent”). You can withdraw consent at any time with “Analytics settings” in the page footer; declining then stops the analytics at once. HeyCatch’s privacy policy: <a href="https://heycatch.ai/privacy" rel="noopener">https://heycatch.ai/privacy</a></p>
+  <p>Independently of that choice, to know whether people find the site, it counts page views and taps on the App Store button on our own counter (go.nardyatelier.com, run on Cloudflare). For each one it keeps only the date, the page, the country and the name of the site you came from. It does not store IP addresses, device details or anything else that could identify you.</p>
   <h3>Changes</h3>
   <p>If this policy ever changes, the new version will be published at this address together with its effective date.</p>
   <h3>Contact</h3>
@@ -80,6 +86,7 @@
     <ul class="footer-links">
       <li><a href="../support/">Support</a></li>
       <li><a href="../privacy/">Privacy policy</a></li>
+      <li><button type="button" data-consent-open hidden>Analytics settings</button></li>
       <li>Questions and press: <a href="mailto:littlemyx@gmail.com">littlemyx@gmail.com</a></li>
     </ul>
     <p class="footer-langs"><a href="../" hreflang="en" lang="en" data-lang="en">English</a> <a href="../ru/" hreflang="ru" lang="ru" data-lang="ru">Русский</a> <a href="../de/" hreflang="de" lang="de" data-lang="de">Deutsch</a> <a href="../fr/" hreflang="fr" lang="fr" data-lang="fr">Français</a> <a href="../es/" hreflang="es" lang="es" data-lang="es">Español</a> <a href="../it/" hreflang="it" lang="it" data-lang="it">Italiano</a> <a href="../pt/" hreflang="pt" lang="pt" data-lang="pt">Português</a> <a href="../pl/" hreflang="pl" lang="pl" data-lang="pl">Polski</a> <a href="../nl/" hreflang="nl" lang="nl" data-lang="nl">Nederlands</a> <a href="../tr/" hreflang="tr" lang="tr" data-lang="tr">Türkçe</a> <a href="../ar/" hreflang="ar" lang="ar" data-lang="ar" dir="rtl">العربية</a> <a href="../hy/" hreflang="hy" lang="hy" data-lang="hy">Հայերեն</a></p>
